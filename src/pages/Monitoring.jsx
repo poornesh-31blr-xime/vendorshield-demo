@@ -22,7 +22,8 @@ export default function Monitoring() {
     const v = vendors.find((x) => x.id === a.vendorId)
     if (!v) return
     const text = { ack: `Alert acknowledged: ${a.title}`, suspend: `Vendor suspended after alert: ${a.title}. Payments and system access on hold.`, evidence: `Evidence requested from vendor for: ${a.title} (SLA 72h)` }[kind]
-    await saveVendor({ ...v, status: kind === 'suspend' ? 'Suspended' : v.status, audit: [...(v.audit || []), { at: now, actor: user?.person, role: user?.role, action: text }] })
+    const reqs = kind === 'evidence' ? [{ id: 'RQ-' + String(Date.now()).slice(-4), type: 'evidence', subject: `Evidence requested: ${a.title}`, detail: `${a.detail} Please upload supporting evidence and your remediation plan within 72 hours.`, status: 'Awaiting vendor', createdAt: now, from: 'lender', attachments: [], thread: [{ by: user?.person, role: user?.role, at: now, text: 'Raised from continuous-monitoring alert ' + a.id + '.' }] }, ...(v.requests || [])] : v.requests
+    await saveVendor({ ...v, requests: reqs, status: kind === 'suspend' ? 'Suspended' : v.status, audit: [...(v.audit || []), { at: now, actor: user?.person, role: user?.role, action: text }] })
   }
   const simulate = async () => {
     const s = SAMPLE[alerts.filter((a) => a.id.startsWith('AL-9')).length % SAMPLE.length]

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { ShieldCheck, Lock, CheckCircle2 } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { CLIENT } from '../lib/seed'
@@ -35,6 +35,7 @@ export default function Login() {
             <div><label className="label">Work email</label><input className="input py-3 text-base" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
             <div><label className="label">Password</label><input type="password" className="input py-3 text-base" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
             <button disabled={busy} className="btn-primary w-full justify-center py-3 text-base"><Lock className="w-4 h-4" />{busy ? 'Signing in…' : 'Sign in with SSO'}</button>
+            <Link to="/vendor/login" className="btn-ghost w-full justify-center py-3 text-base">I'm a vendor: go to the vendor portal</Link>
             <p className="text-xs text-slate-400 text-center">Demo environment. Credentials are pre-filled; all company data is fictional.</p>
           </div>
         </form>

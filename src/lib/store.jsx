@@ -3,7 +3,7 @@ import { supabase } from './supabase'
 import { seedVendors, seedAlerts, SEED_VERSION } from './seed'
 
 const Ctx = createContext(null)
-const LS = 'vendorshield-demo-v2'
+const LS = 'vendorshield-demo-v3'
 const ls = {
   get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch { return null } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
@@ -18,6 +18,8 @@ export function StoreProvider({ children }) {
   const [user, setUserState] = useState(() => ls.get(LS + '-user'))
 
   const setUser = (u) => { setUserState(u); ls.set(LS + '-user', u) }
+  const [vendorUser, setVendorUserState] = useState(() => ls.get(LS + '-vendor'))
+  const setVendorUser = (id) => { setVendorUserState(id); ls.set(LS + '-vendor', id) }
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -74,6 +76,6 @@ export function StoreProvider({ children }) {
   const nextId = () => 'VS-' + (Math.max(1000, ...vendors.map((v) => +v.id.slice(3))) + 1)
   const getVendor = (id) => vendors.find((v) => v.id === id)
 
-  return <Ctx.Provider value={{ vendors, alerts, loading, mode, user, setUser, saveVendor, saveAlert, resetDemo, nextId, getVendor }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ vendorUser, setVendorUser, vendors, alerts, loading, mode, user, setUser, saveVendor, saveAlert, resetDemo, nextId, getVendor }}>{children}</Ctx.Provider>
 }
 export const useStore = () => useContext(Ctx)

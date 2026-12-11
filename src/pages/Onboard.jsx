@@ -8,8 +8,9 @@ import { CLIENT } from '../lib/seed'
 const STATES = { '27': 'Maharashtra', '29': 'Karnataka', '07': 'Delhi', '09': 'Uttar Pradesh', '33': 'Tamil Nadu', '36': 'Telangana', '24': 'Gujarat', '08': 'Rajasthan', '19': 'West Bengal', '23': 'Madhya Pradesh', '06': 'Haryana', '32': 'Kerala' }
 const STEPS = ['Business details', 'Category requirements', 'Documents', 'Consent & e-sign']
 
-export default function Onboard() {
-  const { id } = useParams()
+export default function Onboard({ embedded, vendorId }) {
+  const params = useParams()
+  const id = vendorId || params.id
   const { getVendor, saveVendor, loading } = useStore()
   const v = getVendor(id)
   const [step, setStep] = useState(0)
@@ -25,7 +26,7 @@ export default function Onboard() {
 
   if (loading) return <div className="p-10 text-slate-500">Loading…</div>
   if (!v) return <div className="p-10">Invalid or expired onboarding link.</div>
-  if (v.status !== 'Invited' && !done) return <Shell v={v}><div className="card p-10 text-center"><CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" /><h2 className="text-2xl font-bold mt-4">Already submitted</h2><p className="text-slate-500 mt-2">This onboarding application has been submitted and is under review by {CLIENT.name}.</p></div></Shell>
+  if (!['Invited', 'Draft'].includes(v.status) && !done) return <Shell v={v} embedded={embedded}><div className="card p-10 text-center"><CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" /><h2 className="text-2xl font-bold mt-4">Already submitted</h2><p className="text-slate-500 mt-2">This onboarding application has been submitted and is under review by {CLIENT.name}.</p></div></Shell>
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const reqs = CATEGORY_REQUIREMENTS[v.category] || []
@@ -71,12 +72,15 @@ export default function Onboard() {
   }
 
   if (done) return (
-    <Shell v={v}>
+    <Shell v={v} embedded={embedded}>
       <div className="card p-10 text-center">
         <CheckCircle2 className="w-16 h-16 text-emerald-600 mx-auto" />
         <h2 className="text-2xl font-bold mt-4">Application submitted</h2>
         <p className="text-slate-600 mt-2 max-w-lg mx-auto">Thank you. {CLIENT.name} is now running automated verification. You will be notified by email and SMS on each stage. Typical turnaround: <b>3 working days</b>.</p>
-        <Link to={`/app/vendors/${v.id}/verify`} className="btn-primary mt-8 text-base px-6 py-3">Demo: switch to bank view and watch verification <ArrowRight className="w-4 h-4" /></Link>
+        <div className="flex flex-wrap justify-center gap-3 mt-8">
+          {embedded && <Link to="/vendor" className="btn-ghost text-base px-6 py-3">Track status on my dashboard</Link>}
+          <Link to={`/app/vendors/${v.id}/verify`} className="btn-primary text-base px-6 py-3">Demo: switch to bank view and watch verification <ArrowRight className="w-4 h-4" /></Link>
+        </div>
       </div>
     </Shell>
   )
@@ -89,7 +93,7 @@ export default function Onboard() {
   ][step]
 
   return (
-    <Shell v={v} onAutofill={autofill}>
+    <Shell v={v} onAutofill={autofill} embedded={embedded}>
       <div className="flex gap-2 mb-6">
         {STEPS.map((s, i) => (
           <div key={s} className="flex-1">
@@ -148,7 +152,7 @@ export default function Onboard() {
             {docList.map((n, i) => (
               <div key={n} className="flex items-center justify-between rounded-lg border p-3">
                 <div className="flex items-center gap-3">{docs[n] ? <CheckCircle2 className="w-5 h-5 text-emerald-600" /> : <Upload className="w-5 h-5 text-slate-400" />}<div><div className="text-sm font-medium">{n}{i < 4 && <span className="text-rose-500"> *</span>}</div>{docs[n] && <div className="text-xs text-slate-500">{docs[n]}</div>}</div></div>
-                <label className="btn-ghost cursor-pointer text-xs">{docs[n] ? 'Replace' : 'Upload'}<input type="file" className="hidden" onChange={(e) => e.target.files[0] && setDocs({ ...docs, [n]: e.target.files[0].name })} /></label>
+                <div className="flex gap-2">{!docs[n] && <button type="button" className="btn-ghost text-xs" onClick={() => setDocs({ ...docs, [n]: 'sample_' + n.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.pdf' })}>Use sample</button>}<label className="btn-ghost cursor-pointer text-xs">{docs[n] ? 'Replace' : 'Upload'}<input type="file" className="hidden" onChange={(e) => e.target.files[0] && setDocs({ ...docs, [n]: e.target.files[0].name })} /></label></div>
               </div>
             ))}
           </div>
@@ -187,7 +191,13 @@ export default function Onboard() {
   )
 }
 
-function Shell({ v, children, onAutofill }) {
+function Shell({ v, children, onAutofill, embedded }) {
+  if (embedded) return (
+    <div>
+      <div className="flex items-start justify-between mb-6"><div><div className="text-sm text-slate-500">Onboarding application to {CLIENT.name} · {v.id}</div><h1 className="text-2xl font-bold text-slate-900">{v.legalName}</h1><div className="text-sm text-slate-500">Category: {CATEGORIES[v.category].label}</div></div>{onAutofill && <button onClick={onAutofill} className="btn-ghost text-xs"><Wand2 className="w-4 h-4" />Fill with sample data</button>}</div>
+      {children}
+    </div>
+  )
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="bg-white border-b">

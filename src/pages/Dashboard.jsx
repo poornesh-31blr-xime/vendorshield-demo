@@ -18,7 +18,7 @@ export function OverviewDash() {
   const tiers = ['High', 'Medium', 'Low']
   const cats = Object.keys(CATEGORIES)
   const cell = (c, t) => scored.filter((v) => v.category === c && v.risk.tier === t)
-  const pipeline = ['Invited', 'Verification', 'Pending approval', 'Active', 'Suspended'].map((s) => ({ s, n: vendors.filter((v) => v.status === s).length }))
+  const pipeline = [['Invited', 'Draft'], 'Verification', 'Pending approval', 'Active', 'Suspended'].map((s) => Array.isArray(s) ? { s: 'Invited / registered', n: vendors.filter((v) => s.includes(v.status)).length } : { s, n: vendors.filter((v) => v.status === s).length })
 
   return (
     <div>

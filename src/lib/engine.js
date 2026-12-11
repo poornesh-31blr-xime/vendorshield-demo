@@ -186,6 +186,7 @@ export const STATUS_STYLES = {
   'Pending approval': 'bg-amber-100 text-amber-700',
   'Verification': 'bg-sky-100 text-sky-700',
   'Invited': 'bg-slate-100 text-slate-600',
+  'Draft': 'bg-slate-100 text-slate-600',
   'Suspended': 'bg-rose-100 text-rose-700',
   'Rejected': 'bg-rose-100 text-rose-700',
 }

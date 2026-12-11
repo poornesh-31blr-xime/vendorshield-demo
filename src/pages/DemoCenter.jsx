@@ -8,6 +8,8 @@ const STEPS = [
   ['Scenario A: clean IT vendor', 'Open the vendor portal for Aadhya Cloud, Autofill, submit (OTP 123456). All checks clear; AI says Approve.', null],
   ['Scenario B: risky recovery agency', 'Open Sahyog Recovery. Checks flag a bank-name mismatch, litigation and adverse media. AI says Do not approve.', null],
   ['Maker-checker', 'Send Aadhya to approval. Switch roles from the top-right menu: Procurement, Compliance, CISO, CRO, Board.', '/app/approvals'],
+  ['Vendor portal', 'Open the vendor side: sign up a new vendor, or sign in as Trinetra (ops@trinetrarecovery.example / demo1234) to answer the lender\'s evidence request.', '/vendor/login'],
+  ['Requests inbox', 'Back on the lender side, review the vendor\'s reply and approve or close it.', '/app/requests'],
   ['Recovery monitor', 'Vighnaharta made 312 calls after 7 PM. Open its AI assessment, then suspend from Monitoring.', '/app/recovery'],
   ['RBI inspection pack', 'One click: register, material outsourcing, open issues, control attestation.', '/app/report'],
 ]

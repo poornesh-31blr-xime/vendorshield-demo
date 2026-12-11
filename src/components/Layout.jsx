@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { PlayCircle, PhoneOff, LayoutDashboard, Building2, ClipboardCheck, BellRing, FileText, ShieldCheck, LogOut, Database, HardDrive, ChevronDown } from 'lucide-react'
+import { Inbox, PlayCircle, PhoneOff, LayoutDashboard, Building2, ClipboardCheck, BellRing, FileText, ShieldCheck, LogOut, Database, HardDrive, ChevronDown } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { CLIENT } from '../lib/seed'
 import { ROLES } from '../lib/engine'
@@ -10,6 +10,7 @@ const nav = [
   { to: '/app', label: 'Dashboards', icon: LayoutDashboard, end: true },
   { to: '/app/vendors', label: 'Vendors', icon: Building2 },
   { to: '/app/approvals', label: 'Approvals', icon: ClipboardCheck, badge: 'approvals' },
+  { to: '/app/requests', label: 'Vendor requests', icon: Inbox, badge: 'requests' },
   { to: '/app/monitoring', label: 'Monitoring', icon: BellRing, badge: 'alerts' },
   { to: '/app/recovery', label: 'Recovery monitor', icon: PhoneOff },
   { to: '/app/report', label: 'RBI Inspection Report', icon: FileText },
@@ -21,7 +22,7 @@ export default function Layout() {
   const [menu, setMenu] = useState(false)
   const pendingForMe = vendors.filter((v) => v.approvals?.find((a) => a.decision === 'Pending')?.role === user?.role).length
   const openAlerts = alerts.filter((a) => a.status === 'Open').length
-  const counts = { approvals: pendingForMe, alerts: openAlerts }
+  const counts = { approvals: pendingForMe, alerts: openAlerts, requests: vendors.flatMap((v) => v.requests || []).filter((r) => ['Open', 'In review'].includes(r.status)).length }
   return (
     <div className="min-h-screen flex">
       <aside className="no-print w-64 shrink-0 bg-ink-900 text-slate-300 flex flex-col">

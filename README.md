@@ -24,4 +24,9 @@ Local: `npm install && npm run dev`.
 | Monitoring | GST cancelled, complaint spike after 7 PM, ISO/police verification expiry, director linkage; acknowledge / request evidence / suspend |
 | RBI Inspection Report | Printable register citing RBI MD on Outsourcing of IT Services (2023); per-vendor inspection file |
 
+## Two portals
+- **Lender portal** (`#/`): bank / NBFC staff. Role-based dashboards, vendor registry, verification, AI Risk Analyst, maker-checker approvals, vendor requests inbox, monitoring, recovery monitor, RBI report, demo center.
+- **Vendor portal** (`#/vendor/login`): vendors create an account, fill the onboarding application, track status, manage documents and renewals, view a sample documents kit, raise requests (bank change, renewal, rate revision, invoice query, director change, security incident) and answer evidence requests from the lender.
+  Demo vendor logins (password `demo1234`): ops@trinetrarecovery.example, compliance@nimbusdatacloud.example, karan@payrail.example.
+
 Profile menu → **Reset demo data** restores the seed before each run.

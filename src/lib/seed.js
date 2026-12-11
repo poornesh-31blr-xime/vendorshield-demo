@@ -1,7 +1,8 @@
 // Fictional demo data. Company names, GSTINs, PANs and people are invented for demonstration only.
 import { buildChecks, computeRisk, approvalChain } from './engine'
 import { moreVendors } from './seedmore'
-export const SEED_VERSION = 2
+import { hashPw } from './auth'
+export const SEED_VERSION = 3
 
 export const CLIENT = {
   name: 'Meridian Bharat Finance Ltd',
@@ -183,7 +184,23 @@ function defaultComment(role, v) {
   }[role]
 }
 
-export const seedVendors = raw.map(hydrate)
+const ACCOUNTS = {
+  'VS-1001': { email: 'ops@trinetrarecovery.example', name: 'Sanjay Pawar', requests: [
+    { id: 'RQ-2101', type: 'renewal', subject: 'Police verification renewal for agent batch 3', detail: 'Batch 3 (38 agents) police verification renewed by Pune Rural police. Certificates attached.', status: 'In review', createdAt: '2026-12-09T10:20:00Z', from: 'vendor', attachments: ['police_verification_batch3_2026.pdf'], thread: [{ by: 'Sanjay Pawar', role: 'Vendor', at: '2026-12-09T10:20:00Z', text: 'Submitted renewed certificates for batch 3.' }, { by: 'Sneha Kulkarni', role: 'Compliance', at: '2026-12-10T09:05:00Z', text: 'Received. Verifying with the issuing police station; will close by 13 Dec.' }] },
+    { id: 'RQ-2088', type: 'invoice', subject: 'November invoice INV/TRS/2026/1142 not paid', detail: 'Invoice of ₹18,40,000 dated 01 Nov 2026 is past the 30-day term.', status: 'Closed', createdAt: '2026-12-02T08:00:00Z', from: 'vendor', attachments: ['INV-TRS-2026-1142.pdf'], thread: [{ by: 'Sanjay Pawar', role: 'Vendor', at: '2026-12-02T08:00:00Z', text: 'Please check status of payment.' }, { by: 'Rahul Menon', role: 'Procurement', at: '2026-12-03T12:30:00Z', text: 'Released via NEFT on 03 Dec, UTR HDFCN52026120312345.' }] },
+    { id: 'RQ-2109', type: 'evidence', subject: 'Evidence requested: call-recording sample for November', detail: 'Please upload 50 random call recordings from November and the dialler log showing calling hours.', status: 'Awaiting vendor', createdAt: '2026-12-10T15:00:00Z', from: 'lender', attachments: [], thread: [{ by: 'Sneha Kulkarni', role: 'Compliance', at: '2026-12-10T15:00:00Z', text: 'Raised after adverse media alert. SLA 72 hours.' }] },
+  ] },
+  'VS-1002': { email: 'compliance@nimbusdatacloud.example', name: 'Kavya Reddy', requests: [
+    { id: 'RQ-2095', type: 'renewal', subject: 'ISO 27001 surveillance audit scheduled', detail: 'Recertification audit by the certification body is on 18 Dec 2026. New certificate expected by 24 Dec.', status: 'Open', createdAt: '2026-12-05T06:30:00Z', from: 'vendor', attachments: ['audit_schedule_letter.pdf'], thread: [{ by: 'Kavya Reddy', role: 'Vendor', at: '2026-12-05T06:30:00Z', text: 'Sharing the audit schedule ahead of expiry.' }] },
+  ] },
+  'VS-1010': { email: 'karan@payrail.example', name: 'Karan Bhatia', requests: [] },
+}
+
+export const seedVendors = raw.map(hydrate).map((v) => {
+  const a = ACCOUNTS[v.id]
+  if (!a) return { ...v, requests: [] }
+  return { ...v, account: { email: a.email, name: a.name, pw: hashPw('demo1234'), createdAt: v.onboardedOn || '2026-12-01T00:00:00Z' }, requests: a.requests }
+})
 
 export const seedAlerts = [
   { id: 'AL-501', vendorId: 'VS-1012', severity: 'Critical', type: 'GST', title: 'GSTIN cancelled', detail: 'GSTIN 23AAMCS6650G1ZB cancelled suo-moto by GST department. Vendor auto-suspended; ₹4.6 lakh payout on hold to protect ITC.', source: 'GSTN via GSP (daily)', at: D('2026-12-02T09:05:00'), status: 'Open' },
