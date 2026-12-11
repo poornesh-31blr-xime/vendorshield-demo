@@ -30,7 +30,7 @@ export default function VendorDetail() {
             <div className="text-slate-500 mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm"><span>{v.id}</span><span>{CATEGORIES[v.category].label}</span><span>{v.city}{v.state && `, ${v.state}`}</span>{v.gstin && <span className="font-mono">GSTIN {v.gstin}</span>}</div>
           </div>
           <div className="flex gap-2">
-            {v.status === 'Invited' && <a href={link} target="_blank" rel="noreferrer" className="btn-primary">Open vendor portal</a>}
+            {v.status === 'Invited' && <a href={link} className="btn-primary">Open vendor portal</a>}
             {v.status === 'Verification' && <Link to={`/app/vendors/${v.id}/verify`} className="btn-primary"><Cpu className="w-4 h-4" />Run verification</Link>}
             {v.checks?.length > 0 && v.status !== 'Verification' && <Link to={`/app/vendors/${v.id}/verify`} className="btn-ghost"><Cpu className="w-4 h-4" />Replay checks</Link>}
             <Link to={`/app/report?vendor=${v.id}`} className="btn-ghost"><FileText className="w-4 h-4" />Inspection file</Link>

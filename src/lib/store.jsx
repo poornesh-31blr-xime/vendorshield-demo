@@ -4,15 +4,20 @@ import { seedVendors, seedAlerts } from './seed'
 
 const Ctx = createContext(null)
 const LS = 'vendorshield-demo-v1'
+const ls = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch { return null } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
+  del: (k) => { try { localStorage.removeItem(k) } catch {} },
+}
 
 export function StoreProvider({ children }) {
   const [vendors, setVendors] = useState([])
   const [alerts, setAlerts] = useState([])
   const [loading, setLoading] = useState(true)
   const [mode, setMode] = useState(supabase ? 'cloud' : 'local')
-  const [user, setUserState] = useState(() => JSON.parse(localStorage.getItem(LS + '-user') || 'null'))
+  const [user, setUserState] = useState(() => ls.get(LS + '-user'))
 
-  const setUser = (u) => { setUserState(u); localStorage.setItem(LS + '-user', JSON.stringify(u)) }
+  const setUser = (u) => { setUserState(u); ls.set(LS + '-user', u) }
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -36,7 +41,7 @@ export function StoreProvider({ children }) {
         setMode('local')
       }
     }
-    const saved = JSON.parse(localStorage.getItem(LS) || 'null')
+    const saved = ls.get(LS)
     setVendors(saved?.vendors || seedVendors)
     setAlerts(saved?.alerts || seedAlerts)
     setLoading(false)
@@ -44,7 +49,7 @@ export function StoreProvider({ children }) {
 
   useEffect(() => { load() }, [load])
   useEffect(() => {
-    if (!loading && mode === 'local') localStorage.setItem(LS, JSON.stringify({ vendors, alerts }))
+    if (!loading && mode === 'local') ls.set(LS, { vendors, alerts })
   }, [vendors, alerts, loading, mode])
 
   const saveVendor = async (v) => {
@@ -61,7 +66,7 @@ export function StoreProvider({ children }) {
       await supabase.from('vs_alerts').delete().neq('id', '')
       await supabase.from('vs_vendors').upsert(seedVendors.map((x) => ({ id: x.id, data: x })))
       await supabase.from('vs_alerts').upsert(seedAlerts.map((x) => ({ id: x.id, data: x })))
-    } else localStorage.removeItem(LS)
+    } else ls.del(LS)
     setVendors(seedVendors); setAlerts(seedAlerts)
   }
   const nextId = () => 'VS-' + (Math.max(1000, ...vendors.map((v) => +v.id.slice(3))) + 1)

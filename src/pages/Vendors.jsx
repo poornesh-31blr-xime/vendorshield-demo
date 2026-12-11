@@ -89,7 +89,7 @@ function InviteModal({ open, onClose }) {
           <div><label className="label">Secure onboarding link</label>
             <div className="flex gap-2"><input readOnly className="input font-mono text-xs" value={link} /><button className="btn-ghost" onClick={() => { navigator.clipboard?.writeText(link); setCopied(true) }}><Copy className="w-4 h-4" />{copied ? 'Copied' : 'Copy'}</button></div>
           </div>
-          <div className="flex justify-end gap-2"><button className="btn-ghost" onClick={close}>Done</button><a href={link} target="_blank" rel="noreferrer" className="btn-primary"><ExternalLink className="w-4 h-4" />Open vendor portal</a></div>
+          <div className="flex justify-end gap-2"><button className="btn-ghost" onClick={close}>Done</button><a href={link} className="btn-primary"><ExternalLink className="w-4 h-4" />Open vendor portal</a></div>
         </div>
       )}
     </Modal>
