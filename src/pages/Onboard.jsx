@@ -42,9 +42,12 @@ export default function Onboard() {
 
   const autofill = () => {
     const gstin = '27AABCS' + (4000 + (+v.id.slice(3) % 1000)) + 'R1Z' + 'K'
-    setF({ gstin, pan: gstin.slice(2, 12), cin: `U74999MH2018PTC3${v.id.slice(3)}21`, udyam: 'UDYAM-MH-26-01' + v.id.slice(3) + '7', address: `Office 302, Corporate Tower, ${v.city}`, state: 'Maharashtra', turnoverCr: '12.5', account: '50200041887123', ifsc: 'HDFC0001234', bankName: 'HDFC Bank', directors: `${v.contact || 'Rakesh Patil'}, Anjali Patil`, iso: v.category === 'IT' })
+    const risky = v.scenario === 'risky', clean = v.scenario === 'clean'
+    const g = risky ? '27AAKCS7731M1ZP' : clean ? '29AAQCA2286H1Z4' : gstin
+    setF({ gstin: g, pan: g.slice(2, 12), cin: risky ? 'U74990PN2021PTC201877' : clean ? 'U72900KA2016PTC094412' : `U74999MH2018PTC3${v.id.slice(3)}21`, udyam: risky ? 'UDYAM-MH-26-0388121' : clean ? '' : 'UDYAM-MH-26-01' + v.id.slice(3) + '7', address: risky ? 'Shop 7, Sai Complex, Pimpri, Pune 411018' : clean ? '4th Floor, Prestige Tech Park, Outer Ring Road, Bengaluru 560103' : `Office 302, Corporate Tower, ${v.city}`, state: risky ? 'Maharashtra' : clean ? 'Karnataka' : 'Maharashtra', turnoverCr: risky ? '3.2' : clean ? '64' : '12.5', account: risky ? '0912201004418' : '50200041887123', ifsc: risky ? 'SRCB0000091' : 'HDFC0001234', bankName: risky ? 'Saraswat Co-op Bank' : 'HDFC Bank', directors: risky ? 'Mahesh Gaikwad, Sunil Gaikwad' : clean ? 'Shreya Menon, Arjun Nair, Kavitha Rao' : `${v.contact || 'Rakesh Patil'}, Anjali Patil`, iso: v.category === 'IT' })
     setGstOk(true)
-    const r = {}; reqs.forEach((q) => (r[q.key] = q.type === 'check' ? true : q.type === 'number' ? '48' : 'IN-27001-77310'))
+    const r = {}; reqs.forEach((q) => (r[q.key] = q.type === 'check' ? true : q.type === 'number' ? (risky ? '85' : '48') : q.key === 'dc' ? 'Mumbai (primary), Chennai (DR)' : q.key === 'subcontract' ? 'None' : 'IN-27001-77310'))
+    if (risky) r.recording = false
     setReq(r)
     const d = {}; docList.forEach((n) => (d[n] = n.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.pdf'))
     setDocs(d)
@@ -56,7 +59,7 @@ export default function Onboard() {
     const updated = {
       ...v, gstin: f.gstin.toUpperCase(), pan: f.pan.toUpperCase(), cin: f.cin || null, udyam: f.udyam || null, msme: f.udyam ? 'Small' : null,
       state: f.state, address: f.address, turnoverCr: +f.turnoverCr || 5, bank: `${f.bankName} ••••${f.account.slice(-4)}`, ifsc: f.ifsc,
-      directors: f.directors.split(',').map((s) => s.trim()).filter(Boolean), iso: !!(req.iso || f.iso), share: 10, complaints: 0,
+      directors: f.directors.split(',').map((s) => s.trim()).filter(Boolean), iso: !!(req.iso || f.iso), share: v.scenario === 'risky' ? 12 : 10, complaints: v.scenario === 'risky' ? 6 : 0,
       entity: f.cin ? 'Private Limited' : 'Partnership Firm', paidUp: 20, since: 'Apr 2018', reqs: req,
       docs: Object.entries(docs).map(([name, file]) => ({ name, file, verified: false })),
       consent: { name: f.directors.split(',')[0]?.trim() || v.contact, at: now, ip: '49.36.112.18', method: 'Aadhaar OTP e-sign' },
@@ -80,7 +83,7 @@ export default function Onboard() {
 
   const canNext = [
     f.gstin.length === 15 && gstOk && f.account && f.ifsc && f.directors,
-    reqs.every((q) => q.type !== 'check' || req[q.key]),
+    reqs.every((q) => q.type !== 'check' || !['coc', 'dpdp', 'conflict'].includes(q.key) || req[q.key]),
     docList.slice(0, 4).every((n) => docs[n]),
     consent.dpdp && consent.rbi && consent.truth && otp === '123456',
   ][step]

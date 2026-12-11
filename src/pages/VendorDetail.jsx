@@ -5,9 +5,10 @@ import { CATEGORIES } from '../lib/engine'
 import { TierBadge, StatusBadge, CategoryBadge, Badge } from '../components/ui'
 import { ChecksList, CrossMatch, RiskPanel, CategoryControls, ApprovalTimeline, AuditTrail } from '../components/panels'
 import DecisionBox from '../components/DecisionBox'
+import AIPanel from '../components/AIPanel'
 import { fmtDate, fmtDateTime, inrLakh, daysUntil } from '../lib/format'
 
-const TABS = [['overview', 'Overview'], ['verification', 'Verification'], ['risk', 'Risk'], ['approvals', 'Approvals'], ['documents', 'Documents'], ['monitoring', 'Alerts'], ['audit', 'Audit trail']]
+const TABS = [['overview', 'Overview'], ['ai', 'AI assessment'], ['verification', 'Verification'], ['risk', 'Risk'], ['approvals', 'Approvals'], ['documents', 'Documents'], ['monitoring', 'Alerts'], ['audit', 'Audit trail']]
 const SEV = { Critical: 'bg-rose-600 text-white', High: 'bg-rose-100 text-rose-700', Medium: 'bg-amber-100 text-amber-700', Low: 'bg-slate-100 text-slate-600' }
 
 export default function VendorDetail() {
@@ -71,6 +72,7 @@ export default function VendorDetail() {
         </div>
       )}
       {tab === 'verification' && <div className="grid xl:grid-cols-3 gap-6"><div className="card p-6 xl:col-span-2">{v.checks?.length ? <ChecksList checks={v.checks} /> : <div className="text-slate-500">Verification not run yet.</div>}</div><div className="card p-6"><h2 className="font-bold mb-3">Identity cross-match</h2>{v.checks?.length ? <CrossMatch v={v} /> : '—'}</div></div>}
+      {tab === 'ai' && (v.checks?.length ? <AIPanel v={v} /> : <div className="card p-6 text-slate-500">The AI assessment runs after verification.</div>)}
       {tab === 'risk' && <div className="card p-6"><RiskPanel v={v} /></div>}
       {tab === 'approvals' && <div className="grid xl:grid-cols-3 gap-6"><div className="card p-6 xl:col-span-2">{v.approvals?.length ? <ApprovalTimeline approvals={v.approvals} /> : <div className="text-slate-500">Approval workflow starts after verification.</div>}</div><div><DecisionBox v={v} /></div></div>}
       {tab === 'documents' && (

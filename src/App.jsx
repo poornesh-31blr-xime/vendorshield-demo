@@ -2,7 +2,9 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { useStore } from './lib/store'
 import Layout from './components/Layout'
 import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
+import Dashboard from './pages/RoleDashboards'
+import Recovery from './pages/Recovery'
+import DemoCenter from './pages/DemoCenter'
 import Vendors from './pages/Vendors'
 import VendorDetail from './pages/VendorDetail'
 import Verify from './pages/Verify'
@@ -29,6 +31,8 @@ export default function App() {
         <Route path="approvals" element={<Approvals />} />
         <Route path="monitoring" element={<Monitoring />} />
         <Route path="report" element={<Report />} />
+        <Route path="recovery" element={<Recovery />} />
+        <Route path="demo" element={<DemoCenter />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

@@ -1,5 +1,7 @@
 // Fictional demo data. Company names, GSTINs, PANs and people are invented for demonstration only.
 import { buildChecks, computeRisk, approvalChain } from './engine'
+import { moreVendors } from './seedmore'
+export const SEED_VERSION = 2
 
 export const CLIENT = {
   name: 'Meridian Bharat Finance Ltd',
@@ -140,6 +142,15 @@ const raw = [
     turnoverCr: 6.2, iso: false, share: 4, complaints: 0, contractValueL: 48, status: 'Invited', onboardedOn: null, onboardingDays: null,
     certs: [], profile: {}, reqs: {},
   },
+  {
+    id: 'VS-1015', legalName: 'Sahyog Recovery Services Pvt Ltd', category: 'RECOVERY', city: 'Pune', state: 'Maharashtra', scenario: 'risky',
+    contact: 'Mahesh Gaikwad', email: 'mahesh@sahyogrecovery.example', contractValueL: 180, status: 'Invited', directors: ['Mahesh Gaikwad'], certs: [], profile: {}, reqs: {},
+  },
+  {
+    id: 'VS-1016', legalName: 'Aadhya Cloud Technologies Pvt Ltd', category: 'IT', city: 'Bengaluru', state: 'Karnataka', scenario: 'clean',
+    contact: 'Shreya Menon', email: 'shreya@aadhyacloud.example', contractValueL: 520, status: 'Invited', directors: ['Shreya Menon'], certs: [], profile: {}, reqs: {},
+  },
+  ...moreVendors(),
 ]
 
 function hydrate(v) {
@@ -159,7 +170,7 @@ function hydrate(v) {
     ...(v.status === 'Suspended' ? [{ at: D('2026-12-02T11:40:00'), actor: 'VendorShield Engine', role: 'System', action: 'Auto-suspended: GSTIN cancelled. Payments on hold.' }] : []),
   ].sort((a, b) => new Date(a.at) - new Date(b.at))
   const docs = v.status === 'Invited' ? [] : ['GST Registration Certificate', 'PAN Card', 'Certificate of Incorporation / Partnership Deed', 'Cancelled Cheque', 'Latest 2 years Audited Financials'].map((n) => ({ name: n, file: n.toLowerCase().replace(/[^a-z]+/g, '_') + '.pdf', verified: true }))
-  return { ...v, checks, risk, approvals, audit, docs, consent: v.status !== 'Invited' ? { name: v.directors[0], at: checkedAt, ip: '103.21.58.' + (10 + v.id.slice(-2) * 3) } : null }
+  return { ...v, seedVersion: SEED_VERSION, invitedAt: v.status === 'Invited' ? D('2026-12-10T11:00:00') : undefined, checks, risk, approvals, audit, docs, consent: v.status !== 'Invited' ? { name: v.directors[0], at: checkedAt, ip: '103.21.58.' + (10 + v.id.slice(-2) * 3) } : null }
 }
 
 function defaultComment(role, v) {

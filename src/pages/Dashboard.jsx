@@ -7,7 +7,7 @@ import { fmtDateTime, daysUntil, inrLakh } from '../lib/format'
 
 const SEV = { Critical: 'bg-rose-600 text-white', High: 'bg-rose-100 text-rose-700', Medium: 'bg-amber-100 text-amber-700', Low: 'bg-slate-100 text-slate-600' }
 
-export default function Dashboard() {
+export function OverviewDash() {
   const { vendors, alerts, user } = useStore()
   const scored = vendors.filter((v) => v.risk)
   const done = vendors.filter((v) => v.onboardingDays)

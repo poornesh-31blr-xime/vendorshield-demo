@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { supabase } from './supabase'
-import { seedVendors, seedAlerts } from './seed'
+import { seedVendors, seedAlerts, SEED_VERSION } from './seed'
 
 const Ctx = createContext(null)
-const LS = 'vendorshield-demo-v1'
+const LS = 'vendorshield-demo-v2'
 const ls = {
   get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch { return null } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
@@ -28,7 +28,9 @@ export function StoreProvider({ children }) {
           supabase.from('vs_alerts').select('data').order('id'),
         ])
         if (e1 || e2) throw e1 || e2
-        if (!v.length) {
+        if (!v.length || v.find((r) => r.data.id === 'VS-1001')?.data.seedVersion !== SEED_VERSION) {
+          await supabase.from('vs_vendors').delete().neq('id', '')
+          await supabase.from('vs_alerts').delete().neq('id', '')
           await supabase.from('vs_vendors').upsert(seedVendors.map((x) => ({ id: x.id, data: x })))
           await supabase.from('vs_alerts').upsert(seedAlerts.map((x) => ({ id: x.id, data: x })))
           setVendors(seedVendors); setAlerts(seedAlerts)

@@ -5,6 +5,7 @@ import { useStore } from '../lib/store'
 import { buildChecks, computeRisk, approvalChain, CATEGORIES } from '../lib/engine'
 import { ChecksList, CrossMatch, RiskPanel, CategoryControls } from '../components/panels'
 import { PageHeader } from '../components/ui'
+import AIPanel from '../components/AIPanel'
 
 export default function Verify() {
   const { id } = useParams()
@@ -18,7 +19,13 @@ export default function Verify() {
   const checks = useMemo(() => {
     if (!v) return []
     if (v.checks?.length) return v.checks
-    const profile = {
+    const profile = v.scenario === 'risky' ? {
+      bankName: 'SAHYOG ENTERPRISES',
+      bank: { status: 'warn', detail: '₹1 penny-drop successful. Beneficiary name "SAHYOG ENTERPRISES" (a proprietorship), not the company. Name match 50%. Possible routing of payments to a related party.' },
+      courts: { status: 'fail', detail: '2 FIRs (2025) under BNS s.351 (criminal intimidation) against agents of the company, Pimpri-Chinchwad police. Charge-sheet filed in 1 case.' },
+      defaulter: { status: 'warn', detail: 'Director Mahesh Gaikwad was a director of Unnati Collections Pvt Ltd, which appears on a CIBIL suit-filed list (2022, ₹48 lakh).' },
+      news: { status: 'fail', detail: 'Regional news (Sep 2026): borrower family in Pimpri alleges harassment by Sahyog agents; complaint filed with RBI Ombudsman.' },
+    } : {
       bankName: 'M/S ' + v.legalName.toUpperCase(),
       ...(v.category === 'RECOVERY' ? { news: { status: 'warn', detail: '1 social media post (Oct 2026) alleging rude recovery call. Low reach, no regulator action.' } } : {}),
     }
@@ -89,6 +96,7 @@ export default function Verify() {
             <h2 className="text-lg font-bold mb-4">Risk score</h2>
             <RiskPanel v={{ ...v, risk }} />
           </div>
+          <div className="mt-6"><AIPanel v={{ ...v, checks, risk }} /></div>
           {v.reqs && Object.keys(v.reqs).length > 0 && (
             <div className="card p-6 mt-6"><h2 className="text-lg font-bold mb-4">{CATEGORIES[v.category].label} controls</h2><CategoryControls v={v} /></div>
           )}

@@ -1,15 +1,17 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Building2, ClipboardCheck, BellRing, FileText, ShieldCheck, LogOut, Database, HardDrive, ChevronDown } from 'lucide-react'
+import { PlayCircle, PhoneOff, LayoutDashboard, Building2, ClipboardCheck, BellRing, FileText, ShieldCheck, LogOut, Database, HardDrive, ChevronDown } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { CLIENT } from '../lib/seed'
 import { ROLES } from '../lib/engine'
 import { useState } from 'react'
 
 const nav = [
-  { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/app/demo', label: 'Demo center', icon: PlayCircle },
+  { to: '/app', label: 'Dashboards', icon: LayoutDashboard, end: true },
   { to: '/app/vendors', label: 'Vendors', icon: Building2 },
   { to: '/app/approvals', label: 'Approvals', icon: ClipboardCheck, badge: 'approvals' },
   { to: '/app/monitoring', label: 'Monitoring', icon: BellRing, badge: 'alerts' },
+  { to: '/app/recovery', label: 'Recovery monitor', icon: PhoneOff },
   { to: '/app/report', label: 'RBI Inspection Report', icon: FileText },
 ]
 

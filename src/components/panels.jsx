@@ -74,7 +74,7 @@ export function RiskPanel({ v }) {
 
 export function CategoryControls({ v }) {
   const reqs = CATEGORY_REQUIREMENTS[v.category] || []
-  if (!reqs.length || !v.reqs) return null
+  if (!reqs.length || !v.reqs || !Object.keys(v.reqs).length) return null
   return (
     <div className="grid sm:grid-cols-2 gap-2">
       {reqs.map((q) => {

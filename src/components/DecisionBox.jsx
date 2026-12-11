@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { CheckCircle2, XCircle, Lock } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { applyDecision } from '../lib/actions'
+import { assessVendor } from '../lib/ai'
+import { Sparkles } from 'lucide-react'
 
 export default function DecisionBox({ v }) {
-  const { user, saveVendor } = useStore()
+  const { user, saveVendor, alerts } = useStore()
   const [comment, setComment] = useState('')
   const next = v.approvals?.find((a) => a.decision === 'Pending')
   if (!next || !['Pending approval'].includes(v.status)) return null
@@ -15,6 +17,7 @@ export default function DecisionBox({ v }) {
       {mine ? (
         <>
           <div className="font-bold text-brand-900">Your decision is required ({next.role})</div>
+          {(() => { const a = assessVendor(v, alerts); return <div className={`mt-2 flex items-center gap-2 text-sm font-semibold ${a.tone === 'red' ? 'text-rose-700' : a.tone === 'amber' ? 'text-amber-700' : 'text-emerald-700'}`}><Sparkles className="w-4 h-4" />AI recommends: {a.recommendation} ({a.flags.length} flags)</div> })()}
           <textarea className="input mt-3" rows={2} placeholder="Add a comment for the audit trail" value={comment} onChange={(e) => setComment(e.target.value)} />
           <div className="flex gap-2 mt-3">
             <button className="btn-success" onClick={() => act('Approved')}><CheckCircle2 className="w-4 h-4" />Approve</button>
