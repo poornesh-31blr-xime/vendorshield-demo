@@ -1,0 +1,5 @@
+export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—')
+export const fmtDateTime = (d) => (d ? new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : '—')
+export const inrLakh = (l) => (l >= 100 ? `₹${(l / 100).toFixed(2)} Cr` : `₹${l} L`)
+export const TODAY = new Date('2026-12-11T18:00:00+05:30')
+export const daysUntil = (d) => Math.ceil((new Date(d) - TODAY) / 86400000)
